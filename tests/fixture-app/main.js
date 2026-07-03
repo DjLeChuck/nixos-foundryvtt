@@ -8,6 +8,7 @@
 
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((arg) => {
@@ -18,6 +19,11 @@ const args = Object.fromEntries(
 
 const port = Number(args.port);
 const dataPath = args.dataPath;
+
+// The real app enumerates network interfaces for its UPnP client, which
+// needs AF_NETLINK. Call it here too so a too-strict RestrictAddressFamilies
+// regression fails this test instead of only showing up against the real app.
+os.networkInterfaces();
 
 fs.writeFileSync(`${dataPath}/started`, 'ok');
 

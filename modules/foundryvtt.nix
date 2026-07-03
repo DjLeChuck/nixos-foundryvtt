@@ -110,7 +110,12 @@ let
         RestrictSUIDSGID = true;
         RestrictNamespaces = true;
         RestrictRealtime = true;
-        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+        # AF_NETLINK (+ AF_PACKET) are required for network interface
+        # enumeration (Node's os.networkInterfaces(), used by Foundry's UPnP
+        # client) — glibc's getifaddrs() needs both to fully resolve
+        # interface addresses/hardware info. Without them libuv's
+        # uv_interface_addresses() fails with ENOTSUP and Foundry crashes.
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" "AF_PACKET" ];
         LockPersonality = true;
         RemoveIPC = true;
         CapabilityBoundingSet = [ ];
