@@ -41,7 +41,7 @@
 
         # Boots a real VM with a fake FoundryVTT archive and checks the
         # hardened systemd service actually starts and serves traffic.
-        vmTest = pkgs.nixosTest {
+        vmTest = pkgs.testers.nixosTest {
           name = "foundryvtt";
 
           nodes.machine = { pkgs, ... }: {

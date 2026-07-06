@@ -8,7 +8,11 @@ let
       enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Whether to run this FoundryVTT instance.";
+        description = ''
+          Whether to create this instance (its systemd service and related
+          resources). Does not control whether the service starts
+          automatically — see `autoStart`.
+        '';
       };
 
       user = lib.mkOption {
@@ -33,6 +37,18 @@ let
         type = lib.types.bool;
         default = false;
         description = "Whether to open `port` in the firewall for this instance.";
+      };
+
+      autoStart = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Whether to automatically start this instance's service at boot
+          (adds it to `multi-user.target`). Off by default: the service
+          unit is still created and can be started manually
+          (`systemctl start foundryvtt-<name>.service`), but nothing runs
+          without an explicit action from the admin.
+        '';
       };
 
       archive = lib.mkOption {
@@ -72,7 +88,7 @@ let
     in
     {
       description = "FoundryVTT (${name})";
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = lib.optional instance.autoStart "multi-user.target";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
 

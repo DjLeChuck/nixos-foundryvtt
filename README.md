@@ -71,15 +71,25 @@ contents, replace the archive, and start it again.
 
 ## Options
 
-| Option         | Default                                   | Description                                                                     |
-| -------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| `enable`       | `true`                                    | Whether to run this instance.                                                   |
-| `user`         | `"foundryvtt"`                            | System user the service runs as. Must already exist if overridden.              |
-| `group`        | `"foundryvtt"`                            | System group the service runs as. Must already exist if overridden.             |
-| `port`         | _(required)_                              | TCP port the instance listens on.                                               |
-| `openFirewall` | `false`                                   | Opens `port` in the firewall. Off by default — enable explicitly per instance.  |
-| `archive`      | `/var/lib/foundryvtt/archives/<name>.zip` | Path to the manually downloaded release zip.                                    |
-| `nodePackage`  | `pkgs.nodejs`                             | Node.js used to run this instance; override for versions needing an older Node. |
+| Option         | Default                                   | Description                                                                                        |
+| -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `enable`       | `true`                                    | Whether to create this instance. Does not control auto-start — see `autoStart`.                    |
+| `user`         | `"foundryvtt"`                            | System user the service runs as. Must already exist if overridden.                                 |
+| `group`        | `"foundryvtt"`                            | System group the service runs as. Must already exist if overridden.                                |
+| `port`         | _(required)_                              | TCP port the instance listens on.                                                                  |
+| `openFirewall` | `false`                                   | Opens `port` in the firewall. Off by default — enable explicitly per instance.                     |
+| `autoStart`    | `false`                                   | Starts the service at boot. Off by default — enable explicitly per instance to auto-start at boot. |
+| `archive`      | `/var/lib/foundryvtt/archives/<name>.zip` | Path to the manually downloaded release zip.                                                       |
+| `nodePackage`  | `pkgs.nodejs`                             | Node.js used to run this instance; override for versions needing an older Node.                    |
+
+Declaring an instance does **not** start it automatically: the service unit is
+created, but by default nothing launches it. Either set
+`services.foundryvtt-instances.<name>.autoStart = true;` so it starts at boot, or
+start it manually after placing the archive:
+
+```console
+systemctl start foundryvtt-<name>.service
+```
 
 Data and unpacked app files live under `/var/lib/foundryvtt/<name>/{data,app}`,
 managed automatically via systemd's `StateDirectory=` (created with the right
