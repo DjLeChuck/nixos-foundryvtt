@@ -1,0 +1,8 @@
+{
+  "uuid": "foundryvtt-instances@djlechuck.github.io",
+  "name": "FoundryVTT Instances",
+  "description": "Shows the status of your FoundryVTT systemd instances in the top bar, with start/stop controls.",
+  "shell-version": ["@SHELL_VERSION@"],
+  "url": "https://github.com/DjLeChuck/nixos-foundryvtt",
+  "gettext-domain": "foundryvtt-instances"
+}

@@ -69,6 +69,38 @@ not detect in place that you've replaced the archive with a newer version.
 To upgrade an instance in place, stop the service, remove its app directory
 contents, replace the archive, and start it again.
 
+## GNOME Shell extension (optional)
+
+If your GNOME desktop runs on the **same machine** as the FoundryVTT services
+(e.g. a home server you also sit at), you can enable a top-bar extension that
+shows each instance's status (running / crashed / stopped) and lets you
+start/stop them with a click, with no `sudo`/password prompt for members of a
+dedicated group:
+
+```nix
+services.foundryvtt-gnome-extension.enable = true;
+users.users.<you>.extraGroups = [ "foundryvtt-control" ];
+```
+
+The extension talks to systemd over the local system D-Bus only — it has no
+network component and cannot control instances running on a different
+machine. It discovers instances by pattern-matching `foundryvtt-*.service`
+units directly via systemd, so it stays in sync automatically as you add or
+remove instances; no extension configuration is needed.
+
+| Option         | Default                | Description                                                                                        |
+| -------------- | ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `enable`       | `false`                | Installs the extension, its polkit rule, and enables it by default (via dconf) for GNOME sessions. |
+| `controlGroup` | `"foundryvtt-control"` | Group allowed to start/stop/restart `foundryvtt-*.service` units without a password.               |
+
+Being enabled by default via dconf doesn't lock it on — you can still turn it
+off per-session from GNOME's Extensions app, matching its "optional" nature.
+
+The panel icon (`gnome-extension/icons/fvtt-d20.png`) comes from Foundry
+Gaming, LLC's Community Content Kit, which is meant to be shared/reused by
+the community — unlike the FoundryVTT application archive itself, which this
+repo never fetches or ships (see above).
+
 ## Options
 
 | Option         | Default                                   | Description                                                                                        |
@@ -112,12 +144,34 @@ Node's V8 engine needs pages that are both writable and executable for its
 JIT compiler; enabling this option breaks Node at runtime. If you're auditing
 this module's hardening and are tempted to add it back, don't.
 
+Enabling `services.foundryvtt-gnome-extension` deliberately widens what an
+unprivileged local user can do without `sudo`: members of `controlGroup`
+(`foundryvtt-control` by default) can start/stop/restart systemd units, via a
+polkit rule. That grant is scoped as narrowly as polkit allows — only unit
+names matching `foundryvtt-*.service`, only the `start`/`stop`/`restart`
+verbs — never blanket `org.freedesktop.systemd1.manage-units` control over
+arbitrary units. It's unrelated to, and not implied by, membership in the
+file-access `foundryvtt` group.
+
 ## Testing
 
-`nix flake check` runs two checks:
+`nix flake check` runs three checks:
 
 - `eval` — builds a minimal container-style NixOS system using the module,
   catching option/type/assertion errors cheaply.
 - `vmTest` — boots a real VM with a fake app archive and verifies the
   hardened systemd service actually starts, serves HTTP traffic, and can
   write to its state directory.
+- `polkitTest` — verifies the polkit rule behind the optional GNOME
+  extension: a `foundryvtt-control` member can start/stop a
+  `foundryvtt-*.service` unit without a password, a non-member is denied,
+  and root is unaffected.
+
+What's **not** covered by `nix flake check`, since GNOME Shell can't be
+driven headlessly, and must be checked manually on a real GNOME session after
+enabling `services.foundryvtt-gnome-extension`:
+
+- The extension actually loads and shows up in the top bar / Extensions app.
+- The dropdown lists the right instances with the right status, updating live.
+- Clicking Start/Stop works with no polkit password prompt for a
+  `foundryvtt-control` member.

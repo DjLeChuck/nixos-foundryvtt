@@ -1,0 +1,36 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: foundryvtt-instances\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+msgid "No FoundryVTT instances found"
+msgstr "Aucune instance FoundryVTT trouvée"
+
+msgid "Running"
+msgstr "En cours"
+
+msgid "Crashed"
+msgstr "Plantée"
+
+msgid "Stopped"
+msgstr "Arrêtée"
+
+msgid "Activating"
+msgstr "Démarrage…"
+
+msgid "Deactivating"
+msgstr "Arrêt…"
+
+msgid "Reloading"
+msgstr "Rechargement…"
+
+msgid "Maintenance"
+msgstr "Maintenance"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Start"
+msgstr "Démarrer"
