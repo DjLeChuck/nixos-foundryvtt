@@ -112,7 +112,13 @@ repo never fetches or ships (see above).
 | `openFirewall` | `false`                                   | Opens `port` in the firewall. Off by default — enable explicitly per instance.                     |
 | `autoStart`    | `false`                                   | Starts the service at boot. Off by default — enable explicitly per instance to auto-start at boot. |
 | `archive`      | `/var/lib/foundryvtt/archives/<name>.zip` | Path to the manually downloaded release zip.                                                       |
+| `readWritePaths` | `[ ]` | Extra paths the service may write to despite `ProtectSystem=strict`. Unix permissions are not touched. |
 | `nodePackage`  | `pkgs.nodejs`                             | Node.js used to run this instance; override for versions needing an older Node.                    |
+
+`readWritePaths` only lifts the sandbox's read-only restriction. The service
+user (`foundryvtt` by default) still needs Unix write access to those paths —
+e.g. via a `systemd.tmpfiles.rules` ACL entry such as
+`A+ /path - - - - u:foundryvtt:rwX,d:u:foundryvtt:rwX` in your own config.
 
 Declaring an instance does **not** start it automatically: the service unit is
 created, but by default nothing launches it. Either set

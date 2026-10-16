@@ -56,7 +56,12 @@
 
             environment.systemPackages = [ pkgs.curl ];
 
-            services.foundryvtt-instances.test.port = 30099;
+            services.foundryvtt-instances.test = {
+              port = 30099;
+              readWritePaths = [ "/srv/extra" ];
+            };
+
+            systemd.tmpfiles.rules = [ "d /srv/extra 0770 foundryvtt foundryvtt - -" ];
           };
 
           testScript = ''
@@ -72,6 +77,12 @@
 
             machine.succeed("curl -sf http://localhost:30099/ | grep -q foundryvtt-fixture-ok")
             machine.succeed("test -e /var/lib/foundryvtt/test/data/started")
+
+            # readWritePaths punches a hole in ProtectSystem=strict.
+            machine.succeed("systemctl show -p ReadWritePaths --value foundryvtt-test.service | grep -q /srv/extra")
+            pid = machine.succeed("systemctl show -p MainPID --value foundryvtt-test.service").strip()
+            machine.succeed(f"nsenter -t {pid} -m -- setpriv --reuid foundryvtt --regid foundryvtt --clear-groups touch /srv/extra/probe")
+            machine.fail(f"nsenter -t {pid} -m -- setpriv --reuid foundryvtt --regid foundryvtt --clear-groups touch /etc/probe")
           '';
         };
 

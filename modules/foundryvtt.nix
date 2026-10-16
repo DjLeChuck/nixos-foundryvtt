@@ -62,6 +62,19 @@ let
         '';
       };
 
+      readWritePaths = lib.mkOption {
+        type = lib.types.listOf lib.types.path;
+        default = [ ];
+        example = [ "/srv/development/foundryvtt/systems" ];
+        description = ''
+          Extra paths the sandboxed service may write to. Needed because
+          `ProtectSystem=strict` makes the whole filesystem read-only for the
+          service. This only lifts the sandbox restriction: Unix permissions
+          (owner/group/ACL) on these paths must still allow `user` to write —
+          manage them on the consuming side.
+        '';
+      };
+
       nodePackage = lib.mkOption {
         type = lib.types.package;
         default = pkgs.nodejs;
@@ -114,6 +127,7 @@ let
         PrivateTmp = true;
         PrivateDevices = true;
         ProtectSystem = "strict";
+        ReadWritePaths = instance.readWritePaths;
         ProtectHome = true;
         ProtectKernelTunables = true;
         ProtectKernelModules = true;
