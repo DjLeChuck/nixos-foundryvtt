@@ -2,7 +2,7 @@
   description = "NixOS module to run one or more FoundryVTT instances as systemd services";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs }:
